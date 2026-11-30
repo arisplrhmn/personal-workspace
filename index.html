@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Workspace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        /* Base typography and dark surface theme */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f17;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Translucent glass card surface */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Active tab styling for desktop navigation */
+        .nav-btn.active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(147, 51, 234, 0.2) 100%);
+            border-color: #06b6d4;
+            color: #38bdf8;
+        }
+
+        /* Mobile bottom navigation button styling */
+        .bottom-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.5rem;
+            color: #9ca3af;
+            font-size: 0.65rem;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            flex-shrink: 0;
+            min-width: 4rem;
+            border-radius: 0.75rem;
+        }
+
+        .bottom-nav-btn.active {
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .bottom-nav-btn.active-sociabuzz {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        /* Left-anchored Home button styling */
+        .home-left-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.6rem;
+            min-width: 4.2rem;
+            border-radius: 0.85rem;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(6, 182, 212, 0.3);
+            transition: all 0.2s ease-in-out;
+            flex-shrink: 0;
+            margin-right: 0.25rem;
+        }
+
+        .home-left-btn.active {
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.5);
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+        }
+
+        .home-left-btn i {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-bottom: 0.2rem;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 0px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28 max-w-full">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-gray-800/80 bg-opacity-95 backdrop-blur-md">
+        <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            
+            <!-- Brand / Logo -->
+            <div class="flex items-center">
+                <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+                    arisplrhmn <span class="text-xs font-normal text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">Workspace</span>
+                </h1>
+            </div>
+
+            <!-- Export / Import JSON Backup Controls -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="exportJSON()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-gray-800/90 hover:bg-gray-700 text-cyan-400 border border-cyan-500/30 flex items-center gap-1 transition shadow-sm">
+                    <i data-lucide="download" class="w-3 h-3"></i> Ekspor
+                </button>
+                <label class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-gray-800/90 hover:bg-gray-700 text-purple-400 border border-purple-500/30 flex items-center gap-1 cursor-pointer transition shadow-sm">
+                    <i data-lucide="upload" class="w-3 h-3"></i> Impor
+                    <input type="file" id="importFile" onchange="importJSON(event)" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+
+        <!-- Top Desktop Navigation Tabs -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 mt-1 overflow-x-auto pb-2 hidden md:block" id="navContainer">
+            <div class="flex items-center gap-2 min-w-max">
+                <button onclick="switchTab('home')" id="tab-home" class="nav-btn active px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                </button>
+                <button onclick="switchTab('sociabuzz')" id="tab-sociabuzz" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 flex items-center gap-1.5 transition">
+                    <i data-lucide="coins" class="w-4 h-4 text-emerald-400"></i> SociaBuzz
+                </button>
+                <button onclick="switchTab('vehicle')" id="tab-vehicle" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="bike" class="w-4 h-4"></i> Kendaraan
+                </button>
+                <button onclick="switchTab('bca')" id="tab-bca" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="landmark" class="w-4 h-4"></i> BCA
+                </button>
+                <button onclick="switchTab('token')" id="tab-token" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="zap" class="w-4 h-4"></i> Token Listrik
+                </button>
+                <button onclick="switchTab('finance')" id="tab-finance" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> Tagihan & Hutang
+                </button>
+                <button onclick="switchTab('countdown')" id="tab-countdown" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="timer" class="w-4 h-4"></i> Hitung Mundur
+                </button>
+                <button onclick="switchTab('notes_free')" id="tab-notes_free" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="notebook-pen" class="w-4 h-4"></i> NOTE
+                </button>
+                <button onclick="switchTab('copier')" id="tab-copier" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-gray-800 text-gray-300 flex items-center gap-1.5 transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i> Salinan Text
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 flex-grow">
+
+        <!-- ================= HOME / DASHBOARD TAB ================= -->
+        <section id="sec-home" class="space-y-4">
+
+            <!-- Greeting & Quick Navigation Buttons -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Personal Workspace 🌐</h2>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Ari Saipul Rahman</p>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="switchTab('sociabuzz')" class="px-2.5 py-1.5 rounded-xl bg-teal-500/20 text-teal-400 hover:bg-teal-500/30 border border-teal-500/30 text-[11px] font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="coins" class="w-3 h-3"></i> SociaBuzz
+                    </button>
+                    <button onclick="switchTab('finance')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 border border-rose-500/30 text-[11px] font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="wallet" class="w-3 h-3"></i> Tagihan & Hutang
+                    </button>
+                    <button onclick="switchTab('copier')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-400 hover:bg-sky-500/30 border border-sky-500/30 text-[11px] font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="copy" class="w-3 h-3"></i> Salin Teks
+                    </button>
+                </div>
+            </div>
+
+            <!-- Countdown Carousel on Dashboard -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-bold text-pink-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="timer" class="w-4 h-4"></i> Hitung Mundur Acara
+                    </span>
+                    <button onclick="switchTab('countdown')" class="text-xs text-pink-400 hover:underline">Kelola Acara &rarr;</button>
+                </div>
+                <div id="homeCountdownContainer" class="flex gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar scroll-smooth">
+                    <!-- Dynamic items rendered via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Vehicle Installment & Quick Note Widgets -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Widget: Honda Beat Installment Progress -->
+                <div class="glass-card rounded-2xl p-4 border border-amber-500/20 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Cicilan Beat</span>
+                        <i data-lucide="bike" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-xs text-gray-400">Progress:</span>
+                            <span id="homeBeatProgress" class="text-xs sm:text-sm font-extrabold text-amber-300">12 / 33 Bulan</span>
+                        </div>
+                        <div class="w-full bg-gray-800 rounded-full h-2 mt-1.5 overflow-hidden">
+                            <div id="homeBeatProgressBar" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-2 rounded-full" style="width: 36%;"></div>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('vehicle')" class="text-xs font-semibold text-amber-400 hover:underline inline-flex items-center gap-1">
+                        Rincian Kendaraan <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                    </button>
+                </div>
+
+                <!-- Widget: Quick Note Preview -->
+                <div class="glass-card rounded-2xl p-4 space-y-2.5 border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="notebook-pen" class="w-4 h-4 text-cyan-400"></i> Catatan Cepat
+                            </h3>
+                            <button onclick="switchTab('notes_free')" class="text-[11px] text-cyan-400 hover:underline">Buka NOTE</button>
+                        </div>
+                        <p id="homeQuickNote" class="text-xs text-gray-300 bg-gray-900/80 p-2.5 rounded-xl border border-gray-800 font-mono whitespace-pre-wrap line-clamp-3 italic">
+                            Belum ada catatan...
+                        </p>
+                    </div>
+                    <div class="pt-1">
+                        <button onclick="switchTab('notes_free')" class="w-full py-1.5 rounded-xl bg-gray-800/80 hover:bg-gray-700 text-xs text-gray-300 font-semibold border border-gray-700 transition">
+                            Tulis / Edit Catatan
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= SOCIABUZZ MONETISASI TAB ================= -->
+        <section id="sec-sociabuzz" class="hidden space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-6 border border-teal-500/30 bg-gradient-to-br from-teal-950/20 via-gray-900/80 to-emerald-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center gap-1">
+                            <i data-lucide="coins" class="w-3.5 h-3.5"></i> SociaBuzz
+                        </span>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/20">
+                            arisplrfifteen @ FLMSALE
+                        </span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white pt-1">Pencatatan Penjualan</h2>
+                    <p class="text-xs text-gray-400">Kelola dan catat transaksi uang masuk dari penjualan ke rekening Anda.</p>
+                </div>
+                
+                <!-- Total Sales Summary Card -->
+                <div class="w-full sm:w-auto glass-card p-3.5 rounded-2xl border border-teal-500/30 bg-teal-500/10 flex flex-col justify-center min-w-[220px]">
+                    <span class="text-[11px] font-semibold text-teal-400 uppercase tracking-wider flex items-center gap-1">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Total Penjualan
+                    </span>
+                    <span id="sociabuzzTotalRp" class="text-2xl font-black text-white mt-1">Rp 0</span>
+                    <span id="sociabuzzTotalCount" class="text-[10px] text-teal-300/80 mt-0.5">0 Transaksi Penjualan</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="list-text" class="w-4 h-4 text-teal-400"></i> Riwayat Penjualan arisplrfifteen @ FLMSALE
+                </h3>
+                <button onclick="openModalAddNew('modalSociaBuzz')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-teal-600/20 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Catat Penjualan
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 space-y-3 border border-gray-800">
+                <div id="sociabuzzLog" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1">
+                    <!-- Dynamic items rendered via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= KENDARAAN TAB ================= -->
+        <section id="sec-vehicle" class="hidden space-y-4">
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="bike" class="w-5 h-5 text-purple-400"></i> Catatan Kendaraan | BeAT
+                </h2>
+                <p class="text-[11px] sm:text-xs text-gray-400">Cicilan - Pajak - Bensin - Oli - Cuci - Parkir</p>
+            </div>
+
+            <!-- Motor Installment Card -->
+            <div class="glass-card rounded-2xl p-4 sm:p-6 border-l-4 border-l-purple-500 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                Cicilan Motor Beat
+                            </span>
+                            <span id="cicilanStatusBadge" class="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                Belum Lunas
+                            </span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black text-white mt-1.5">Rp 838.000 <span class="text-xs font-normal text-gray-400">/ Bulan</span></h3>
+                        <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">Pertama Desember 2025 (Angsuran Ke <span id="cicilanCurrent" class="text-purple-400 font-bold">12</span> / 33)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeCicilan(-1)" class="px-2.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold border border-gray-700">-</button>
+                        <button onclick="changeCicilan(1)" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold">+</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-gray-800 text-xs">
+                    <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800 flex justify-between items-center">
+                        <span class="text-gray-400">Sisa Bulan:</span>
+                        <span class="font-bold text-amber-400" id="sisaBulanText">21 Bulan</span>
+                    </div>
+                    <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800 flex justify-between items-center">
+                        <span class="text-gray-400">Total Sisa Harus Dibayar:</span>
+                        <span class="font-bold text-rose-400" id="sisaBiayaText">Rp 17.598.000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Tax Reminders -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 border border-sky-500/20 space-y-3">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Pengingat Pajak Kendaraan</h3>
+                            <p class="text-[10px] sm:text-xs text-gray-400">TNKB <span class="text-sky-300 font-bold">F 6898 WBO</span></p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('modalPajak')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1 shadow-lg shadow-sky-600/20">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div class="bg-gray-900/80 p-3.5 rounded-xl border border-gray-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Pajak Tahunan</span>
+                            <span id="pajakTahunanDays" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">-</span>
+                        </div>
+                        <div class="text-base font-black text-white font-mono" id="pajakTahunanDisplay">01 Januari 2027</div>
+                        <p class="text-[10px] text-gray-400" id="pajakTahunanDesc">Jatuh tempo pembayaran STNK tahunan</p>
+                    </div>
+
+                    <div class="bg-gray-900/80 p-3.5 rounded-xl border border-gray-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Pajak 5 Tahunan</span>
+                            <span id="pajak5TahunanDays" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20">-</span>
+                        </div>
+                        <div class="text-base font-black text-white font-mono" id="pajak5TahunanDisplay">01 Januari 2030</div>
+                        <p class="text-[10px] text-gray-400" id="pajak5TahunanDesc">Jatuh tempo ganti plat kaleng nomor kendaraan</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Expense Logs Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Fuel Logs -->
+                <div class="glass-card rounded-2xl p-4 border border-gray-800 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400"><i data-lucide="fuel" class="w-4 h-4"></i></div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Bensin</h3>
+                                <p class="text-[10px] text-gray-400">Sudah <span id="bensinCount" class="text-amber-400 font-bold">0</span>x isi</p>
+                            </div>
+                        </div>
+                        <button onclick="openModalAddNew('modalBensin')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-500/30 hover:bg-amber-500/30">+ Catat</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] bg-gray-900/80 p-2 rounded-xl border border-gray-800">
+                        <div>
+                            <span class="text-[9px] text-gray-400 block">Total</span>
+                            <span id="bensinTotalAll" class="font-bold text-amber-400">Rp 0</span>
+                        </div>
+                        <div class="border-x border-gray-800">
+                            <span class="text-[9px] text-gray-400 block">Bulan Ini</span>
+                            <span id="bensinTotalMonth" class="font-bold text-white">Rp 0</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] text-gray-400 block">Tahun Ini</span>
+                            <span id="bensinTotalYear" class="font-bold text-white">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-bold text-gray-400 block">Riwayat Isi Bensin:</span>
+                        <div id="bensinLog" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Oil Logs -->
+                <div class="glass-card rounded-2xl p-4 border border-gray-800 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400"><i data-lucide="droplet" class="w-4 h-4"></i></div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Oli Mesin | MPX2</h3>
+                                <p class="text-[10px] text-gray-400">Sudah <span id="oliCount" class="text-cyan-400 font-bold">0</span>x ganti</p>
+                            </div>
+                        </div>
+                        <button onclick="openModalAddNew('modalOli')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-semibold border border-cyan-500/30 hover:bg-cyan-500/30">+ Catat</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] bg-gray-900/80 p-2 rounded-xl border border-gray-800">
+                        <div>
+                            <span class="text-[9px] text-gray-400 block">Total</span>
+                            <span id="oliTotalAll" class="font-bold text-cyan-400">Rp 0</span>
+                        </div>
+                        <div class="border-x border-gray-800">
+                            <span class="text-[9px] text-gray-400 block">Bulan Ini</span>
+                            <span id="oliTotalMonth" class="font-bold text-white">Rp 0</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] text-gray-400 block">Tahun Ini</span>
+                            <span id="oliTotalYear" class="font-bold text-white">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-bold text-gray-400 block">Riwayat Ganti Oli:</span>
+                        <div id="oliLog" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Parking Logs -->
+                <div class="glass-card rounded-2xl p-4 border border-gray-800 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400"><i data-lucide="parking-square" class="w-4 h-4"></i></div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Parkir</h3>
+                                <p class="text-[10px] text-gray-400">Sudah <span id="parkirCount" class="text-emerald-400 font-bold">0</span>x parkir</p>
+                            </div>
+                        </div>
+                        <button onclick="openModalAddNew('modalParkir')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/30 hover:bg-emerald-500/30">+ Catat</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] bg-gray-900/80 p-2 rounded-xl border border-gray-800">
+                        <div>
+                            <span class="text-[9px] text-gray-400 block">Total</span>
+                            <span id="parkirTotalAll" class="font-bold text-emerald-400">Rp 0</span>
+                        </div>
+                        <div class="border-x border-gray-800">
+                            <span class="text-[9px] text-gray-400 block">Bulan Ini</span>
+                            <span id="parkirTotalMonth" class="font-bold text-white">Rp 0</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] text-gray-400 block">Tahun Ini</span>
+                            <span id="parkirTotalYear" class="font-bold text-white">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-bold text-gray-400 block">Riwayat Parkir:</span>
+                        <div id="parkirLog" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Wash Logs -->
+                <div class="glass-card rounded-2xl p-4 border border-gray-800 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">Cuci Motor</h3>
+                                <p class="text-[10px] text-gray-400">Sudah <span id="cuciCount" class="text-blue-400 font-bold">0</span>x cuci</p>
+                            </div>
+                        </div>
+                        <button onclick="openModalAddNew('modalCuci')" class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-500/30 hover:bg-blue-500/30">+ Catat</button>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-bold text-gray-400 block">Riwayat Cuci Motor:</span>
+                        <div id="cuciLog" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= ADMIN BCA TAB ================= -->
+        <section id="sec-bca" class="hidden space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-6 border border-blue-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="landmark" class="w-5 h-5 text-blue-400"></i> Administrasi BCA
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Biaya Administrasi Bulanan Rekening BCA</p>
+                    <div class="flex items-center gap-4 mt-2">
+                        <p class="text-xs text-blue-400 font-bold">Sudah <span id="bcaCount" class="text-cyan-300">0</span>x bayar</p>
+                        <p class="text-xs text-gray-300 font-semibold">Total: <span id="bcaTotalRp" class="text-blue-400 font-bold">Rp 0</span></p>
+                    </div>
+                </div>
+                <button onclick="openModalAddNew('modalBca')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-blue-600/20">+ Catat Admin BCA</button>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs sm:text-sm font-bold text-white">Riwayat Biaya Admin BCA</h3>
+                <div id="bcaLog" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- ================= TOKEN LISTRIK TAB ================= -->
+        <section id="sec-token" class="hidden space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-6 border border-yellow-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-yellow-400"></i> Token Listrik PLN
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Riwayat Pembelian Token</p>
+                    <div class="flex items-center gap-4 mt-2">
+                        <p class="text-xs text-yellow-400 font-bold">Sudah <span id="tokenCount" class="text-amber-300">0</span>x isi</p>
+                        <p class="text-xs text-gray-300 font-semibold">Total: <span id="tokenTotalRp" class="text-yellow-400 font-bold">Rp 0</span></p>
+                    </div>
+                </div>
+                <button onclick="openModalAddNew('modalToken')" class="px-3.5 py-2 rounded-xl bg-yellow-600 hover:bg-yellow-500 text-white font-semibold text-xs shadow-lg shadow-yellow-600/20">+ Catat Token</button>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs sm:text-sm font-bold text-white">Riwayat</h3>
+                <div id="tokenLog" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAGIHAN & HUTANG TAB ================= -->
+        <section id="sec-finance" class="hidden space-y-4">
+            
+            <!-- Ringkasan Semua Tagihan & Hutang -->
+            <div class="glass-card rounded-2xl p-4 border border-rose-500/20 bg-gradient-to-br from-rose-950/20 via-gray-900/80 to-amber-950/20 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <i data-lucide="calculator" class="w-5 h-5 text-rose-400"></i> Ringkasan Semua Hutang
+                    </h2>
+                    <p class="text-[11px] text-gray-400">Status pembayaran tagihan tercentang & rincian hutang</p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap w-full sm:w-auto">
+                    <div class="bg-gray-900/90 px-3.5 py-2 rounded-xl border border-emerald-500/30">
+                        <span class="text-[10px] text-emerald-400 block uppercase font-semibold">Total Tagihan Yang Dibayar</span>
+                        <span id="paidTagihanSum" class="text-base sm:text-lg font-black text-emerald-400">Rp 0</span>
+                    </div>
+                    <div class="bg-gray-900/90 px-3.5 py-2 rounded-xl border border-amber-500/30">
+                        <span class="text-[10px] text-amber-400 block uppercase font-semibold">Total Semua Hutang</span>
+                        <span id="totalHutangSum" class="text-base sm:text-lg font-black text-amber-400">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Daftar Tagihan -->
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-1.5">
+                                <i data-lucide="receipt" class="w-4 h-4 text-rose-400"></i> Daftar Tagihan
+                            </h2>
+                            <span class="text-[10px] text-gray-400">Centang tagihan yang sudah dibayar</span>
+                        </div>
+                        <button onclick="openModalAddNew('modalTagihan')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition">+ Tambah</button>
+                    </div>
+                    <div id="tagihanList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Catatan Hutang -->
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-1.5">
+                                <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i> Catatan Hutang
+                            </h2>
+                            <span class="text-[10px] text-gray-400">Centang jika hutang sudah lunas</span>
+                        </div>
+                        <button onclick="openModalAddNew('modalHutang')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs transition">+ Tambah</button>
+                    </div>
+                    <div id="hutangList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= HITUNG MUNDUR TAB ================= -->
+        <section id="sec-countdown" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg sm:text-xl font-bold text-white">Hitung Mundur Acara</h2>
+                <button onclick="openModalAddNew('modalCountdown')" class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-semibold text-xs">+ Acara Baru</button>
+            </div>
+            <div id="countdownList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ================= NOTE TAB ================= -->
+        <section id="sec-notes_free" class="hidden space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="notebook-pen" class="w-4 h-4 text-cyan-400"></i> Catatan Bebas / NOTE
+                        </h3>
+                        <p class="text-[10px] sm:text-xs text-gray-400">Tulis ide atau pengingat penting</p>
+                    </div>
+                    <button onclick="saveGeneralNotes()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20">
+                        Simpan
+                    </button>
+                </div>
+                <textarea id="generalNotesInput" rows="12" placeholder="Tulis catatan penting kamu di sini..." class="w-full bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-cyan-500 font-mono leading-relaxed"></textarea>
+            </div>
+        </section>
+
+        <!-- ================= SALINAN TEXT TAB (QUICK COPIER) ================= -->
+        <section id="sec-copier" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="copy" class="w-5 h-5 text-sky-400"></i> Salinan Text
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-gray-400">Salin teks cepat dalam satu klik</p>
+                </div>
+                <button onclick="openModalAddNew('modalAddCopier')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-sky-600/20">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                </button>
+            </div>
+
+            <div id="copierList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+    </main>
+
+    <!-- ================= FIXED BOTTOM NAVIGATION BAR ================= -->
+    <nav class="fixed bottom-0 inset-x-0 z-50 glass-card bg-gray-950/95 border-t border-gray-800/80 backdrop-blur-lg">
+        <div class="max-w-5xl mx-auto px-2 flex items-center justify-start overflow-x-auto relative py-1.5 no-scrollbar gap-1">
+            
+            <!-- Left Home Button -->
+            <button onclick="switchTab('home')" id="bottom-tab-home" class="home-left-btn active">
+                <i data-lucide="layout-dashboard"></i>
+                <span>HOME</span>
+            </button>
+
+            <!-- SociaBuzz Monetization Tab -->
+            <button onclick="switchTab('sociabuzz')" id="bottom-tab-sociabuzz" class="bottom-nav-btn text-teal-400">
+                <i data-lucide="coins" class="text-teal-400"></i>
+                <span class="text-teal-400 font-bold">SociaBuzz</span>
+            </button>
+
+            <!-- Secondary Navigation Tabs -->
+            <button onclick="switchTab('vehicle')" id="bottom-tab-vehicle" class="bottom-nav-btn">
+                <i data-lucide="bike"></i>
+                <span>Beat</span>
+            </button>
+            <button onclick="switchTab('bca')" id="bottom-tab-bca" class="bottom-nav-btn">
+                <i data-lucide="landmark"></i>
+                <span>BCA</span>
+            </button>
+            <button onclick="switchTab('token')" id="bottom-tab-token" class="bottom-nav-btn">
+                <i data-lucide="zap"></i>
+                <span>Token</span>
+            </button>
+            <button onclick="switchTab('finance')" id="bottom-tab-finance" class="bottom-nav-btn">
+                <i data-lucide="wallet"></i>
+                <span>Tagihan</span>
+            </button>
+            <button onclick="switchTab('countdown')" id="bottom-tab-countdown" class="bottom-nav-btn">
+                <i data-lucide="timer"></i>
+                <span>Event</span>
+            </button>
+            <button onclick="switchTab('notes_free')" id="bottom-tab-notes_free" class="bottom-nav-btn">
+                <i data-lucide="notebook-pen"></i>
+                <span>NOTE</span>
+            </button>
+            <button onclick="switchTab('copier')" id="bottom-tab-copier" class="bottom-nav-btn">
+                <i data-lucide="copy"></i>
+                <span>Salin</span>
+            </button>
+
+        </div>
+    </nav>
+
+    <!-- Clipboard Toast Notification -->
+    <div id="toastCopy" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xl border border-emerald-400 flex items-center gap-1.5">
+        <i data-lucide="check" class="w-3.5 h-3.5"></i> Teks berhasil disalin!
+    </div>
+
+    <!-- Status Message Banner (replaces alert/confirm) -->
+    <div id="statusBanner" class="fixed top-16 right-4 z-50 hidden max-w-xs glass-card bg-gray-900/95 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border border-cyan-500/40 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-cyan-400 flex-shrink-0"></i>
+        <span id="statusBannerText">Pemberitahuan</span>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Modal SociaBuzz Monetization -->
+    <div id="modalSociaBuzz" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-teal-500/40">
+            <h3 id="modalSociaBuzzTitle" class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="coins" class="w-4 h-4 text-teal-400"></i> Catat Penjualan SociaBuzz
+            </h3>
+            <p class="text-[11px] text-gray-400">Catat transaksi penjualan arisplrfifteen @ FLMSALE yang masuk ke rekening Anda.</p>
+            <form onsubmit="handleSociaBuzzSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editSociaBuzzId">
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Judul Penjualan / Item</label>
+                    <input type="text" id="sbTitle" placeholder="Contoh: Film / Content FLMSALE #12" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nominal Uang Masuk Ke Rekening (Rp)</label>
+                    <input type="number" id="sbNominal" placeholder="Contoh: 50000" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Tanggal Transaksi</label>
+                    <input type="date" id="sbDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-teal-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalSociaBuzz')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold shadow-lg shadow-teal-600/20">Simpan Penjualan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pajak Kendaraan -->
+    <div id="modalPajak" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i> Edit Pajak Kendaraan
+            </h3>
+            <p class="text-[11px] text-gray-400">Pilih tanggal jatuh tempo pajak. Tampilan format: <span class="text-white font-bold">Tanggal NamaBulan Tahun</span>.</p>
+            <form onsubmit="handlePajakSubmit(event)" class="space-y-3 pt-1">
+                <div>
+                    <label class="text-[11px] font-bold text-sky-300 block mb-1">Tanggal Pajak Tahunan</label>
+                    <input type="date" id="pajakTahunanInput" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-purple-300 block mb-1">Tanggal Pajak 5 Tahunan (STNK / Plat)</label>
+                    <input type="date" id="pajak5TahunanInput" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:border-purple-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalPajak')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold">Simpan Pajak</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Salinan Text -->
+    <div id="modalAddCopier" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalCopierTitle" class="text-base font-bold text-white">Tambah Salinan Text Baru</h3>
+            <form onsubmit="handleCopierSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editCopierId">
+                <input type="text" id="copierTitle" placeholder="Judul" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <textarea id="copierContent" rows="3" placeholder="Teks..." required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white"></textarea>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalAddCopier')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Token Listrik -->
+    <div id="modalToken" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalTokenTitle" class="text-base font-bold text-white">Catat Isi Token Listrik</h3>
+            <form onsubmit="handleTokenSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editTokenId">
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Tanggal Pengisian</label>
+                    <input type="date" id="tokenDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nominal Pembelian (Rp)</label>
+                    <input type="number" id="tokenNominal" placeholder="Nominal Rp" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Beli di Mana?</label>
+                    <input type="text" id="tokenSource" placeholder="Shopee / Tokopedia / DANA" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalToken')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-yellow-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal BCA Admin -->
+    <div id="modalBca" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalBcaTitle" class="text-base font-bold text-white">Catat Admin Bulanan BCA</h3>
+            <form onsubmit="handleBcaSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editBcaId">
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Tanggal Potong Admin</label>
+                    <input type="date" id="bcaDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nominal Biaya Admin (Rp)</label>
+                    <input type="number" id="bcaNominal" placeholder="Nominal Rp" value="10000" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Keterangan / Sumber Rekening</label>
+                    <input type="text" id="bcaNote" placeholder="Admin Bulanan BCA" class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalBca')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tagihan (with Keterangan) -->
+    <div id="modalTagihan" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalTagihanTitle" class="text-base font-bold text-white">Catat Tagihan</h3>
+            <form onsubmit="handleTagihanSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editTagihanId">
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nama Tagihan</label>
+                    <input type="text" id="tagihanTitle" placeholder="Contoh: Wifi / Cicilan Beat" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nominal Tagihan (Rp)</label>
+                    <input type="number" id="tagihanNominal" placeholder="Contoh: 838000" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Keterangan (Opsional)</label>
+                    <input type="text" id="tagihanNote" placeholder="Contoh: Jatuh tempo tanggal 20 / Via BCA" class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-rose-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalTagihan')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Simpan Tagihan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Hutang (with Keterangan) -->
+    <div id="modalHutang" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalHutangTitle" class="text-base font-bold text-white">Catat Hutang Pribadi</h3>
+            <form onsubmit="handleHutangSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editHutangId">
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nama / Kepada</label>
+                    <input type="text" id="hutangTitle" placeholder="Pinjaman / Ke Fulan" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Nominal (Rp)</label>
+                    <input type="number" id="hutangNominal" placeholder="Nominal Rp" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 block mb-1">Keterangan Poin-Poin (Opsional, pisahkan per baris)</label>
+                    <textarea id="hutangNote" rows="3" placeholder="Contoh:&#10;Pinjam untuk kebutuhan darurat&#10;Cicilan 2x mulai bulan depan" class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalHutang')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold">Simpan Hutang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Countdown -->
+    <div id="modalCountdown" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalCdTitle" class="text-base font-bold text-white">Tambah Hitung Mundur Acara</h3>
+            <form onsubmit="handleCountdownSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editCdId">
+                <input type="text" id="cdTitle" placeholder="Nama Acara" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="date" id="cdDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalCountdown')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vehicle Modals -->
+    <div id="modalBensin" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalBensinTitle" class="text-base font-bold text-white">Catat Bensin</h3>
+            <form onsubmit="handleBensinSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editBensinId">
+                <input type="date" id="bensinDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="text" id="bensinLoc" placeholder="Lokasi SPBU" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="number" id="bensinCost" placeholder="Nominal Rp" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalBensin')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalOli" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalOliTitle" class="text-base font-bold text-white">Catat Ganti Oli</h3>
+            <form onsubmit="handleOliSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editOliId">
+                <input type="date" id="oliDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="text" id="oliLoc" placeholder="Lokasi Bengkel" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="text" id="oliKm" placeholder="Kilometer" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="number" id="oliCost" placeholder="Biaya Rp" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalOli')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalParkir" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalParkirTitle" class="text-base font-bold text-white">Catat Parkir</h3>
+            <form onsubmit="handleParkirSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editParkirId">
+                <input type="date" id="parkirDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="text" id="parkirLoc" placeholder="Lokasi Parkir" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="number" id="parkirCost" placeholder="Biaya Rp" value="2000" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalParkir')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalCuci" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-3 border border-gray-700">
+            <h3 id="modalCuciTitle" class="text-base font-bold text-white">Catat Cuci Motor</h3>
+            <form onsubmit="handleCuciSubmit(event)" class="space-y-2.5">
+                <input type="hidden" id="editCuciId">
+                <input type="date" id="cuciDate" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="text" id="cuciLoc" placeholder="Tempat Cuci" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <input type="number" id="cuciCost" placeholder="Biaya Rp" required class="w-full bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-xs text-white">
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+                    <button type="button" onclick="closeModal('modalCuci')" class="px-3.5 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs">Batal</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application State & Logic -->
+    <script>
+        const STORAGE_KEY = 'arisplrhmn_projects_db';
+
+        // Default initial state (incomeLogs intentionally removed)
+        const defaultData = {
+            cicilanBeat: 12,
+            pajakTahunanDate: "2027-01-01",
+            pajak5TahunanDate: "2030-01-01",
+            bensinLogs: [],
+            oliLogs: [],
+            parkirLogs: [],
+            cuciLogs: [],
+            bcaLogs: [{ id: "bca-1", date: "2026-10-01", nominal: 10000, note: "Admin Bulanan BCA" }],
+            tokenLogs: [{ id: "tok-1", date: "2026-10-15", nominal: 50000, source: "Shopee" }],
+            tagihan: [{ id: "t-1", title: "Cicilan Beat", amount: 838000, note: "Angsuran bulanan motor", isPaidThisMonth: false }],
+            hutang: [],
+            countdowns: [{ id: "cd-1", title: "Tahun Baru 2027", date: "2027-01-01" }],
+            textCopier: [
+                { id: "cop-1", title: "Alamat Rumah", content: "Jl. Sayang No. 12, RT 02/RW 05, Cianjur, Jawa Barat 43211" },
+                { id: "cop-2", title: "Rekening BCA", content: "1234567890 a.n. Aris" }
+            ],
+            generalNotes: "Catatan Pribadi arisplrhmn.",
+            sociabuzzLogs: [
+                { id: "sb-1", title: "Penjualan arisplrfifteen @ FLMSALE Pack #1", nominal: 150000, date: "2026-10-25" }
+            ]
+        };
+
+        let state = loadInitialState();
+
+        // Safely load and sanitize persisted state
+        function loadInitialState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : { ...defaultData };
+
+                // Remove legacy incomeLogs if present
+                if (parsed && 'incomeLogs' in parsed) {
+                    delete parsed.incomeLogs;
+                }
+
+                const merged = { ...defaultData, ...parsed };
+                merged.bcaLogs = Array.isArray(merged.bcaLogs) ? merged.bcaLogs : [];
+                merged.tokenLogs = Array.isArray(merged.tokenLogs) ? merged.tokenLogs : [];
+                merged.tagihan = Array.isArray(merged.tagihan) ? merged.tagihan : [];
+                merged.hutang = Array.isArray(merged.hutang) ? merged.hutang : [];
+                merged.countdowns = Array.isArray(merged.countdowns) ? merged.countdowns : [];
+                merged.textCopier = Array.isArray(merged.textCopier) ? merged.textCopier : [];
+                merged.bensinLogs = Array.isArray(merged.bensinLogs) ? merged.bensinLogs : [];
+                merged.oliLogs = Array.isArray(merged.oliLogs) ? merged.oliLogs : [];
+                merged.parkirLogs = Array.isArray(merged.parkirLogs) ? merged.parkirLogs : [];
+                merged.cuciLogs = Array.isArray(merged.cuciLogs) ? merged.cuciLogs : [];
+                merged.sociabuzzLogs = Array.isArray(merged.sociabuzzLogs) ? merged.sociabuzzLogs : [];
+
+                merged.tagihan.forEach(item => {
+                    if (typeof item.amount === 'string') {
+                        const cleaned = item.amount.replace(/[^0-9]/g, '');
+                        item.amount = cleaned ? parseInt(cleaned, 10) : 0;
+                    }
+                    if (typeof item.isPaidThisMonth === 'undefined') {
+                        item.isPaidThisMonth = false;
+                    }
+                    if (typeof item.note === 'undefined') {
+                        item.note = '';
+                    }
+                });
+
+                merged.hutang.forEach(item => {
+                    if (typeof item.nominal === 'string') {
+                        const cleaned = item.nominal.replace(/[^0-9]/g, '');
+                        item.nominal = cleaned ? parseInt(cleaned, 10) : 0;
+                    }
+                    if (typeof item.isPaid === 'undefined') {
+                        item.isPaid = false;
+                    }
+                    if (typeof item.note === 'undefined') {
+                        item.note = '';
+                    }
+                });
+
+                return merged;
+            } catch (err) {
+                console.error("Gagal memuat data state:", err);
+                return { ...defaultData };
+            }
+        }
+
+        // Persist state and re-render UI
+        function saveState() {
+            try {
+                if ('incomeLogs' in state) {
+                    delete state.incomeLogs;
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderApp();
+            } catch (err) {
+                console.error("Gagal menyimpan state:", err);
+                showStatusBanner("Gagal menyimpan perubahan data.");
+            }
+        }
+
+        // Escape plain text before inserting into HTML
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Convert multi-line or delimited notes into bullet-point list items
+        function renderHutangBulletPoints(noteText) {
+            if (!noteText || !String(noteText).trim()) return '';
+            const points = String(noteText)
+                .split(/\r?\n|•/)
+                .map(line => line.replace(/^\s*[-*]\s*/, '').trim())
+                .filter(Boolean);
+
+            if (points.length === 0) return '';
+
+            return `
+                <ul class="list-disc list-inside space-y-0.5 text-[10px] text-gray-300 pt-1 pl-0.5">
+                    ${points.map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        // Non-blocking status notification banner
+        function showStatusBanner(message) {
+            const banner = document.getElementById('statusBanner');
+            const textEl = document.getElementById('statusBannerText');
+            if (!banner || !textEl) return;
+            textEl.textContent = message;
+            banner.classList.remove('hidden');
+            clearTimeout(window.__statusBannerTimer);
+            window.__statusBannerTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2400);
+        }
+
+        // Format YYYY-MM-DD into Indonesian date string
+        function formatDateIndo(dateStr) {
+            if (!dateStr || dateStr === '-') return "-";
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                const day = parseInt(parts[2], 10);
+                const monthIndex = parseInt(parts[1], 10) - 1;
+                const year = parts[0];
+                const bulanIndo = [
+                    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+                ];
+                if (monthIndex >= 0 && monthIndex < 12) {
+                    return `${day} ${bulanIndo[monthIndex]} ${year}`;
+                }
+                return `${parts[2]} - ${parts[1]} - ${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        // Switch active workspace tab across desktop and mobile navigation
+        function switchTab(tabId) {
+            ['home', 'sociabuzz', 'vehicle', 'bca', 'token', 'finance', 'countdown', 'notes_free', 'copier'].forEach(t => {
+                const sec = document.getElementById(`sec-${t}`);
+                const tab = document.getElementById(`tab-${t}`);
+                const bTab = document.getElementById(`bottom-tab-${t}`);
+                if (sec) sec.classList.add('hidden');
+                if (tab) tab.classList.remove('active');
+                if (bTab) {
+                    bTab.classList.remove('active');
+                    bTab.classList.remove('active-sociabuzz');
+                }
+            });
+
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            const targetTab = document.getElementById(`tab-${tabId}`);
+            const targetBTab = document.getElementById(`bottom-tab-${tabId}`);
+
+            if (targetSec) targetSec.classList.remove('hidden');
+            if (targetTab) targetTab.classList.add('active');
+            if (targetBTab) {
+                if (tabId === 'sociabuzz') {
+                    targetBTab.classList.add('active-sociabuzz');
+                } else {
+                    targetBTab.classList.add('active');
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Open modal and populate defaults when adding new entries
+        function openModal(modalId) {
+            if (modalId === 'modalSociaBuzz' && !document.getElementById('editSociaBuzzId').value) {
+                document.getElementById('modalSociaBuzzTitle').innerText = 'Catat Penjualan SociaBuzz';
+                document.getElementById('sbTitle').value = '';
+                document.getElementById('sbNominal').value = '';
+                document.getElementById('sbDate').value = new Date().toISOString().split('T')[0];
+            }
+            if (modalId === 'modalAddCopier' && !document.getElementById('editCopierId').value) {
+                document.getElementById('modalCopierTitle').innerText = 'Tambah Salinan Text Baru';
+                document.getElementById('copierTitle').value = '';
+                document.getElementById('copierContent').value = '';
+            }
+            if (modalId === 'modalToken' && !document.getElementById('editTokenId').value) {
+                document.getElementById('modalTokenTitle').innerText = 'Catat Isi Token Listrik';
+                document.getElementById('tokenDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('tokenNominal').value = '';
+                document.getElementById('tokenSource').value = '';
+            }
+            if (modalId === 'modalBca' && !document.getElementById('editBcaId').value) {
+                document.getElementById('modalBcaTitle').innerText = 'Catat Admin Bulanan BCA';
+                document.getElementById('bcaDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('bcaNominal').value = '10000';
+                document.getElementById('bcaNote').value = '';
+            }
+            if (modalId === 'modalTagihan' && !document.getElementById('editTagihanId').value) {
+                document.getElementById('modalTagihanTitle').innerText = 'Catat Tagihan';
+                document.getElementById('tagihanTitle').value = '';
+                document.getElementById('tagihanNominal').value = '';
+                document.getElementById('tagihanNote').value = '';
+            }
+            if (modalId === 'modalHutang' && !document.getElementById('editHutangId').value) {
+                document.getElementById('modalHutangTitle').innerText = 'Catat Hutang Pribadi';
+                document.getElementById('hutangTitle').value = '';
+                document.getElementById('hutangNominal').value = '';
+                document.getElementById('hutangNote').value = '';
+            }
+            if (modalId === 'modalCountdown' && !document.getElementById('editCdId').value) {
+                document.getElementById('modalCdTitle').innerText = 'Tambah Hitung Mundur Acara';
+                document.getElementById('cdTitle').value = '';
+                document.getElementById('cdDate').value = new Date().toISOString().split('T')[0];
+            }
+            if (modalId === 'modalBensin' && !document.getElementById('editBensinId').value) {
+                document.getElementById('modalBensinTitle').innerText = 'Catat Bensin';
+                document.getElementById('bensinDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('bensinLoc').value = '';
+                document.getElementById('bensinCost').value = '';
+            }
+            if (modalId === 'modalOli' && !document.getElementById('editOliId').value) {
+                document.getElementById('modalOliTitle').innerText = 'Catat Ganti Oli';
+                document.getElementById('oliDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('oliLoc').value = '';
+                document.getElementById('oliKm').value = '';
+                document.getElementById('oliCost').value = '';
+            }
+            if (modalId === 'modalParkir' && !document.getElementById('editParkirId').value) {
+                document.getElementById('modalParkirTitle').innerText = 'Catat Parkir';
+                document.getElementById('parkirDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('parkirLoc').value = '';
+                document.getElementById('parkirCost').value = '2000';
+            }
+            if (modalId === 'modalCuci' && !document.getElementById('editCuciId').value) {
+                document.getElementById('modalCuciTitle').innerText = 'Catat Cuci Motor';
+                document.getElementById('cuciDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('cuciLoc').value = '';
+                document.getElementById('cuciCost').value = '';
+            }
+            if (modalId === 'modalPajak') {
+                document.getElementById('pajakTahunanInput').value = state.pajakTahunanDate || "2027-01-01";
+                document.getElementById('pajak5TahunanInput').value = state.pajak5TahunanDate || "2030-01-01";
+            }
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        // Clear edit ID before opening modal for a brand-new item
+        function openModalAddNew(modalId) {
+            const idMap = {
+                modalSociaBuzz: 'editSociaBuzzId',
+                modalAddCopier: 'editCopierId',
+                modalToken: 'editTokenId',
+                modalBca: 'editBcaId',
+                modalTagihan: 'editTagihanId',
+                modalHutang: 'editHutangId',
+                modalCountdown: 'editCdId',
+                modalBensin: 'editBensinId',
+                modalOli: 'editOliId',
+                modalParkir: 'editParkirId',
+                modalCuci: 'editCuciId'
+            };
+            if (idMap[modalId] && document.getElementById(idMap[modalId])) {
+                document.getElementById(idMap[modalId]).value = '';
+            }
+            openModal(modalId);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // Render all sections and refresh Lucide icons
+        function renderApp() {
+            renderHomeOverview();
+            renderSociaBuzz();
+            renderVehicleStats();
+            renderVehicleLogs();
+            renderBCA();
+            renderToken();
+            renderFinance();
+            renderCountdowns();
+            renderNotes();
+            renderCopier();
+            lucide.createIcons();
+        }
+
+        /* ================= SOCIABUZZ MONETISASI LOGIC ================= */
+        function renderSociaBuzz() {
+            const logs = state.sociabuzzLogs || [];
+            const count = logs.length;
+            const totalNominal = logs.reduce((acc, item) => acc + Number(item.nominal || 0), 0);
+
+            const totalRpEl = document.getElementById('sociabuzzTotalRp');
+            if (totalRpEl) totalRpEl.innerText = `Rp ${totalNominal.toLocaleString('id-ID')}`;
+
+            const countEl = document.getElementById('sociabuzzTotalCount');
+            if (countEl) countEl.innerText = `${count} Transaksi Penjualan`;
+
+            const logContainer = document.getElementById('sociabuzzLog');
+            if (!logContainer) return;
+
+            if (logs.length === 0) {
+                logContainer.innerHTML = `<p class="text-xs text-gray-500 italic text-center py-6">Belum ada catatan penjualan arisplrfifteen @ FLMSALE.</p>`;
+                return;
+            }
+
+            logContainer.innerHTML = logs.map(sb => `
+                <div class="glass-card rounded-2xl p-4 border border-teal-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-teal-500/40 transition">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-400 border border-teal-500/30">
+                                arisplrfifteen @ FLMSALE
+                            </span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white">${escapeHtml(sb.title)}</h4>
+                        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                            <span class="text-teal-400 font-extrabold text-sm sm:text-base">
+                                + Rp ${Number(sb.nominal).toLocaleString('id-ID')}
+                            </span>
+                            <span class="text-gray-400 font-medium text-[11px] flex items-center gap-1 bg-gray-900/80 px-2.5 py-1 rounded-lg border border-gray-800">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-teal-400"></i> ${formatDateIndo(sb.date)}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <button onclick="openEditSociaBuzzModal('${sb.id}')" class="px-3 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-teal-400 border border-teal-500/30 text-xs font-semibold flex items-center gap-1 transition" title="Edit Penjualan">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="deleteLog('sociabuzzLogs', '${sb.id}')" class="px-3 py-1.5 rounded-xl bg-gray-800 hover:bg-rose-950/40 text-rose-400 border border-rose-500/30 text-xs font-semibold flex items-center gap-1 transition" title="Hapus Penjualan">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openEditSociaBuzzModal(id) {
+            const sb = (state.sociabuzzLogs || []).find(x => x.id === id);
+            if (!sb) return;
+            document.getElementById('editSociaBuzzId').value = sb.id;
+            document.getElementById('modalSociaBuzzTitle').innerText = 'Edit Penjualan SociaBuzz';
+            document.getElementById('sbTitle').value = sb.title || '';
+            document.getElementById('sbNominal').value = sb.nominal || '';
+            document.getElementById('sbDate').value = sb.date || new Date().toISOString().split('T')[0];
+            openModal('modalSociaBuzz');
+        }
+
+        function handleSociaBuzzSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editSociaBuzzId').value;
+            const title = document.getElementById('sbTitle').value;
+            const nominal = Number(document.getElementById('sbNominal').value);
+            const date = document.getElementById('sbDate').value;
+
+            if (editId) {
+                const sb = state.sociabuzzLogs.find(x => x.id === editId);
+                if (sb) {
+                    sb.title = title;
+                    sb.nominal = nominal;
+                    sb.date = date;
+                }
+            } else {
+                state.sociabuzzLogs.unshift({
+                    id: 'sb-' + Date.now(),
+                    title,
+                    nominal,
+                    date
+                });
+            }
+
+            closeModal('modalSociaBuzz');
+            saveState();
+        }
+
+        /* ================= COPIER & GENERAL UTILITIES ================= */
+        function renderCopier() {
+            const container = document.getElementById('copierList');
+            if (!container) return;
+            if (!state.textCopier || state.textCopier.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 italic col-span-2 text-center py-4">Belum ada salinan teks.</p>`;
+                return;
+            }
+
+            container.innerHTML = state.textCopier.map(item => `
+                <div class="glass-card rounded-2xl p-4 border border-gray-800 space-y-2.5 relative flex flex-col justify-between">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                                <i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i> ${escapeHtml(item.title)}
+                            </h3>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openEditCopierModal('${item.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteCopier('${item.id}')" class="text-gray-500 hover:text-rose-400 p-1" title="Hapus">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900/90 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-300 font-mono whitespace-pre-wrap select-all">
+                            ${escapeHtml(item.content)}
+                        </div>
+                    </div>
+                    <button onclick="copyToClipboard('${item.id}')" class="w-full mt-2 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openEditCopierModal(id) {
+            const c = state.textCopier.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('editCopierId').value = c.id;
+            document.getElementById('modalCopierTitle').innerText = 'Edit Salinan Text';
+            document.getElementById('copierTitle').value = c.title || '';
+            document.getElementById('copierContent').value = c.content || '';
+            openModal('modalAddCopier');
+        }
+
+        function copyToClipboard(id) {
+            const item = state.textCopier.find(x => x.id === id);
+            if (!item) return;
+            copyUrlDirect(item.content);
+        }
+
+        function copyUrlDirect(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast()).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast();
+            } catch (err) {
+                showStatusBanner("Tidak dapat menyalin teks ke clipboard.");
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toastCopy');
+            if (!toast) return;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        function handleCopierSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editCopierId').value;
+            const title = document.getElementById('copierTitle').value;
+            const content = document.getElementById('copierContent').value;
+
+            if (editId) {
+                const c = state.textCopier.find(x => x.id === editId);
+                if (c) {
+                    c.title = title;
+                    c.content = content;
+                }
+            } else {
+                state.textCopier.unshift({
+                    id: 'cop-' + Date.now(),
+                    title, content
+                });
+            }
+
+            closeModal('modalAddCopier');
+            saveState();
+        }
+
+        function deleteCopier(id) {
+            state.textCopier = state.textCopier.filter(x => x.id !== id);
+            saveState();
+        }
+
+        /* ================= BCA & TOKEN LOGIC ================= */
+        function renderBCA() {
+            const count = state.bcaLogs ? state.bcaLogs.length : 0;
+            const bcaCount = document.getElementById('bcaCount');
+            if (bcaCount) bcaCount.innerText = count;
+
+            const totalSum = (state.bcaLogs || []).reduce((acc, log) => acc + Number(log.nominal || 0), 0);
+            const bcaTotalRp = document.getElementById('bcaTotalRp');
+            if (bcaTotalRp) bcaTotalRp.innerText = `Rp ${totalSum.toLocaleString('id-ID')}`;
+
+            const bcaLog = document.getElementById('bcaLog');
+            if (bcaLog) {
+                bcaLog.innerHTML = (state.bcaLogs || []).map(b => `
+                    <div class="flex justify-between items-center text-xs p-3 rounded-xl bg-gray-900/80 border border-gray-800">
+                        <div>
+                            <span class="text-blue-400 font-bold">Rp ${Number(b.nominal).toLocaleString('id-ID')}</span>
+                            <span class="text-gray-200 block text-[11px]">${escapeHtml(b.note || 'Admin Bulanan BCA')}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">📅 ${formatDateIndo(b.date)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openEditBcaModal('${b.id}')" class="text-gray-400 hover:text-cyan-400 p-1 transition" title="Edit BCA">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('bcaLogs', '${b.id}')" class="text-gray-400 hover:text-rose-400 p-1 transition" title="Hapus">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-xs text-gray-500 italic text-center py-4">Belum ada riwayat pembayaran admin BCA.</p>`;
+            }
+        }
+
+        function openEditBcaModal(id) {
+            const b = state.bcaLogs.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('editBcaId').value = b.id;
+            document.getElementById('modalBcaTitle').innerText = 'Edit Admin Bulanan BCA';
+            document.getElementById('bcaDate').value = b.date;
+            document.getElementById('bcaNominal').value = b.nominal;
+            document.getElementById('bcaNote').value = b.note || '';
+            openModal('modalBca');
+        }
+
+        function handleBcaSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editBcaId').value;
+            const date = document.getElementById('bcaDate').value;
+            const nominal = Number(document.getElementById('bcaNominal').value);
+            const note = document.getElementById('bcaNote').value;
+
+            if (editId) {
+                const b = state.bcaLogs.find(x => x.id === editId);
+                if (b) {
+                    b.date = date;
+                    b.nominal = nominal;
+                    b.note = note;
+                }
+            } else {
+                state.bcaLogs.unshift({
+                    id: 'bca-' + Date.now(),
+                    date,
+                    nominal,
+                    note: note || 'Admin Bulanan BCA'
+                });
+            }
+            closeModal('modalBca');
+            saveState();
+        }
+
+        function renderToken() {
+            const count = state.tokenLogs ? state.tokenLogs.length : 0;
+            const tokenCount = document.getElementById('tokenCount');
+            if (tokenCount) tokenCount.innerText = count;
+
+            const totalSum = (state.tokenLogs || []).reduce((acc, log) => acc + Number(log.nominal || 0), 0);
+            const tokenTotalRp = document.getElementById('tokenTotalRp');
+            if (tokenTotalRp) tokenTotalRp.innerText = `Rp ${totalSum.toLocaleString('id-ID')}`;
+
+            const tokenLog = document.getElementById('tokenLog');
+            if (tokenLog) {
+                tokenLog.innerHTML = (state.tokenLogs || []).map(t => `
+                    <div class="flex justify-between items-center text-xs p-3 rounded-xl bg-gray-900/80 border border-gray-800">
+                        <div>
+                            <span class="text-yellow-400 font-bold">Rp ${Number(t.nominal).toLocaleString('id-ID')}</span>
+                            <span class="text-gray-200 block text-[11px]">🛒 Beli di: <span class="text-cyan-300 font-semibold">${escapeHtml(t.source || '-')}</span></span>
+                            <span class="text-[10px] text-gray-500 font-mono">📅 ${formatDateIndo(t.date)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openEditTokenModal('${t.id}')" class="text-gray-400 hover:text-cyan-400 p-1 transition" title="Edit Token">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('tokenLogs', '${t.id}')" class="text-gray-400 hover:text-rose-400 p-1 transition" title="Hapus">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-xs text-gray-500 italic text-center py-4">Belum ada riwayat isi token listrik.</p>`;
+            }
+        }
+
+        function openEditTokenModal(id) {
+            const t = state.tokenLogs.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('editTokenId').value = t.id;
+            document.getElementById('modalTokenTitle').innerText = 'Edit Token Listrik';
+            document.getElementById('tokenDate').value = t.date;
+            document.getElementById('tokenNominal').value = t.nominal;
+            document.getElementById('tokenSource').value = t.source || '';
+            openModal('modalToken');
+        }
+
+        function handleTokenSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editTokenId').value;
+            const date = document.getElementById('tokenDate').value;
+            const nominal = Number(document.getElementById('tokenNominal').value);
+            const source = document.getElementById('tokenSource').value;
+
+            if (editId) {
+                const t = state.tokenLogs.find(x => x.id === editId);
+                if (t) {
+                    t.date = date;
+                    t.nominal = nominal;
+                    t.source = source;
+                }
+            } else {
+                state.tokenLogs.unshift({
+                    id: 'tok-' + Date.now(),
+                    date,
+                    nominal,
+                    source
+                });
+            }
+            closeModal('modalToken');
+            saveState();
+        }
+
+        /* ================= TAGIHAN & HUTANG LOGIC ================= */
+        function renderFinance() {
+            // Total checked/paid bills
+            const paidTagihan = (state.tagihan || [])
+                .filter(t => Boolean(t.isPaidThisMonth))
+                .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+
+            // Total all debts in Catatan Hutang
+            const totalHutang = (state.hutang || [])
+                .reduce((acc, h) => acc + Number(h.nominal || 0), 0);
+
+            const paidTagihanEl = document.getElementById('paidTagihanSum');
+            if (paidTagihanEl) paidTagihanEl.innerText = `Rp ${paidTagihan.toLocaleString('id-ID')}`;
+
+            const totalHutangEl = document.getElementById('totalHutangSum');
+            if (totalHutangEl) totalHutangEl.innerText = `Rp ${totalHutang.toLocaleString('id-ID')}`;
+
+            // Render Daftar Tagihan with checkbox and keterangan
+            const tagihanList = document.getElementById('tagihanList');
+            if (tagihanList) {
+                tagihanList.innerHTML = (state.tagihan || []).map(t => `
+                    <div class="glass-card rounded-xl p-3 flex justify-between items-start gap-2 border ${t.isPaidThisMonth ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-gray-800'} transition">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" ${t.isPaidThisMonth ? 'checked' : ''} onchange="toggleTagihanPaid('${t.id}')" class="w-4 h-4 mt-0.5 rounded accent-emerald-500 cursor-pointer flex-shrink-0">
+                            <div class="space-y-0.5">
+                                <h4 class="text-xs font-bold ${t.isPaidThisMonth ? 'line-through text-gray-400' : 'text-white'}">${escapeHtml(t.title)}</h4>
+                                <p class="text-[11px] font-semibold ${t.isPaidThisMonth ? 'text-emerald-400' : 'text-rose-400'}">
+                                    Rp ${Number(t.amount).toLocaleString('id-ID')} ${t.isPaidThisMonth ? '<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded ml-1 font-normal">Sudah Dibayar</span>' : ''}
+                                </p>
+                                ${t.note ? `<p class="text-[10px] text-gray-400 italic">📝 ${escapeHtml(t.note)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button onclick="openEditTagihanModal('${t.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit Tagihan">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('tagihan', '${t.id}')" class="text-gray-400 hover:text-rose-400 p-1" title="Hapus Tagihan">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-xs text-gray-500 italic text-center py-3">Belum ada catatan tagihan.</p>`;
+            }
+
+            // Render Catatan Hutang with lunas checkbox and bullet-point keterangan
+            const hutangList = document.getElementById('hutangList');
+            if (hutangList) {
+                hutangList.innerHTML = (state.hutang || []).map(h => `
+                    <div class="glass-card rounded-xl p-3 flex justify-between items-start gap-2 border ${h.isPaid ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-gray-800'} transition">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" ${h.isPaid ? 'checked' : ''} onchange="toggleHutangPaid('${h.id}')" class="w-4 h-4 mt-0.5 rounded accent-emerald-500 cursor-pointer flex-shrink-0">
+                            <div class="space-y-0.5">
+                                <h4 class="text-xs font-bold ${h.isPaid ? 'line-through text-gray-400' : 'text-white'}">${escapeHtml(h.title)}</h4>
+                                <p class="text-[11px] font-semibold ${h.isPaid ? 'text-emerald-400' : 'text-amber-400'}">
+                                    Rp ${Number(h.nominal).toLocaleString('id-ID')} ${h.isPaid ? '<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded ml-1 font-normal">Lunas</span>' : ''}
+                                </p>
+                                ${renderHutangBulletPoints(h.note)}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button onclick="openEditHutangModal('${h.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit Hutang">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('hutang', '${h.id}')" class="text-gray-400 hover:text-rose-400 p-1" title="Hapus Hutang">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-xs text-gray-500 italic text-center py-3">Belum ada catatan hutang.</p>`;
+            }
+        }
+
+        function toggleTagihanPaid(id) {
+            const item = (state.tagihan || []).find(t => t.id === id);
+            if (item) {
+                item.isPaidThisMonth = !item.isPaidThisMonth;
+                saveState();
+            }
+        }
+
+        function toggleHutangPaid(id) {
+            const item = (state.hutang || []).find(h => h.id === id);
+            if (item) {
+                item.isPaid = !item.isPaid;
+                saveState();
+            }
+        }
+
+        function openEditTagihanModal(id) {
+            const t = state.tagihan.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('editTagihanId').value = t.id;
+            document.getElementById('modalTagihanTitle').innerText = 'Edit Tagihan';
+            document.getElementById('tagihanTitle').value = t.title || '';
+            document.getElementById('tagihanNominal').value = t.amount || '';
+            document.getElementById('tagihanNote').value = t.note || '';
+            openModal('modalTagihan');
+        }
+
+        function openEditHutangModal(id) {
+            const h = state.hutang.find(x => x.id === id);
+            if (!h) return;
+            document.getElementById('editHutangId').value = h.id;
+            document.getElementById('modalHutangTitle').innerText = 'Edit Hutang Pribadi';
+            document.getElementById('hutangTitle').value = h.title || '';
+            document.getElementById('hutangNominal').value = h.nominal || '';
+            document.getElementById('hutangNote').value = h.note || '';
+            openModal('modalHutang');
+        }
+
+        function handleTagihanSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editTagihanId').value;
+            const title = document.getElementById('tagihanTitle').value;
+            const amount = Number(document.getElementById('tagihanNominal').value);
+            const note = document.getElementById('tagihanNote').value.trim();
+
+            if (editId) {
+                const t = state.tagihan.find(x => x.id === editId);
+                if (t) {
+                    t.title = title;
+                    t.amount = amount;
+                    t.note = note;
+                }
+            } else {
+                state.tagihan.unshift({
+                    id: 'tg-' + Date.now(),
+                    title,
+                    amount,
+                    note,
+                    isPaidThisMonth: false
+                });
+            }
+            closeModal('modalTagihan');
+            saveState();
+        }
+
+        function handleHutangSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editHutangId').value;
+            const title = document.getElementById('hutangTitle').value;
+            const nominal = Number(document.getElementById('hutangNominal').value);
+            const note = document.getElementById('hutangNote').value.trim();
+
+            if (editId) {
+                const h = state.hutang.find(x => x.id === editId);
+                if (h) {
+                    h.title = title;
+                    h.nominal = nominal;
+                    h.note = note;
+                }
+            } else {
+                state.hutang.unshift({
+                    id: 'h-' + Date.now(),
+                    title,
+                    nominal,
+                    note,
+                    isPaid: false
+                });
+            }
+            closeModal('modalHutang');
+            saveState();
+        }
+
+        /* ================= COUNTDOWN & NOTES LOGIC ================= */
+        function renderCountdowns() {
+            const container = document.getElementById('countdownList');
+            if (!container) return;
+            if (state.countdowns.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 italic col-span-2 text-center py-4">Belum ada hitung mundur acara.</p>`;
+                return;
+            }
+
+            container.innerHTML = state.countdowns.map(cd => {
+                const diff = new Date(cd.date + "T00:00:00") - new Date();
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                return `
+                    <div class="glass-card rounded-2xl p-4 border border-pink-500/20 space-y-2.5">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white">${escapeHtml(cd.title)}</h3>
+                                <span class="text-[10px] text-gray-400 font-mono">${formatDateIndo(cd.date)}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openEditCountdownModal('${cd.id}')" class="text-gray-400 hover:text-pink-400 p-1 transition" title="Edit Countdown">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteLog('countdowns', '${cd.id}')" class="text-gray-400 hover:text-rose-400 p-1 transition" title="Hapus Countdown">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl sm:text-3xl font-black text-pink-400">${days >= 0 ? days : 0}</span>
+                            <span class="text-xs text-gray-400">Hari tersisa</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openEditCountdownModal(id) {
+            const cd = state.countdowns.find(x => x.id === id);
+            if (!cd) return;
+            document.getElementById('editCdId').value = cd.id;
+            document.getElementById('modalCdTitle').innerText = 'Edit Hitung Mundur Acara';
+            document.getElementById('cdTitle').value = cd.title;
+            document.getElementById('cdDate').value = cd.date;
+            openModal('modalCountdown');
+        }
+
+        function renderHomeCountdownCarousel() {
+            const container = document.getElementById('homeCountdownContainer');
+            if (!container) return;
+
+            if (!state.countdowns || state.countdowns.length === 0) {
+                container.innerHTML = `
+                    <div class="w-full glass-card rounded-2xl p-4 border border-pink-500/20 text-center py-4">
+                        <p class="text-xs text-gray-400 italic">Belum ada acara hitung mundur.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const now = new Date().getTime();
+
+            container.innerHTML = state.countdowns.map(cd => {
+                const targetTime = new Date(cd.date + "T00:00:00").getTime();
+                const diff = targetTime - now;
+
+                let days = 0, hours = 0, minutes = 0, seconds = 0;
+
+                if (diff > 0) {
+                    days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                }
+
+                return `
+                    <div class="glass-card rounded-2xl p-4 border border-pink-500/30 bg-gradient-to-br from-pink-950/30 to-purple-950/30 min-w-[270px] sm:min-w-[320px] max-w-[340px] flex-shrink-0 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 truncate">
+                                <div class="p-1.5 rounded-lg bg-pink-500/20 text-pink-400 flex-shrink-0">
+                                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <h3 class="text-xs sm:text-sm font-bold text-white truncate" title="${escapeHtml(cd.title)}">${escapeHtml(cd.title)}</h3>
+                            </div>
+                            <span class="text-[10px] font-mono text-gray-400 bg-gray-900/80 px-2 py-0.5 rounded border border-gray-800 flex-shrink-0">${formatDateIndo(cd.date)}</span>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-1.5 text-center">
+                            <div class="bg-gray-900/80 p-1.5 rounded-xl border border-gray-800">
+                                <span class="text-lg font-black text-pink-400 block">${days}</span>
+                                <span class="text-[9px] text-gray-400 block">Hari</span>
+                            </div>
+                            <div class="bg-gray-900/80 p-1.5 rounded-xl border border-gray-800">
+                                <span class="text-lg font-black text-white block">${hours}</span>
+                                <span class="text-[9px] text-gray-400 block">Jam</span>
+                            </div>
+                            <div class="bg-gray-900/80 p-1.5 rounded-xl border border-gray-800">
+                                <span class="text-lg font-black text-white block">${minutes}</span>
+                                <span class="text-[9px] text-gray-400 block">Menit</span>
+                            </div>
+                            <div class="bg-gray-900/80 p-1.5 rounded-xl border border-gray-800">
+                                <span class="text-lg font-black text-pink-300 block">${seconds}</span>
+                                <span class="text-[9px] text-gray-400 block">Detik</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderNotes() {
+            const generalNotesInput = document.getElementById('generalNotesInput');
+            if (generalNotesInput) generalNotesInput.value = state.generalNotes || '';
+        }
+
+        function saveGeneralNotes() {
+            state.generalNotes = document.getElementById('generalNotesInput').value;
+            saveState();
+            showStatusBanner('Catatan berhasil disimpan!');
+        }
+
+        function handleCountdownSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editCdId').value;
+            const title = document.getElementById('cdTitle').value;
+            const date = document.getElementById('cdDate').value;
+
+            if (editId) {
+                const cd = state.countdowns.find(x => x.id === editId);
+                if (cd) {
+                    cd.title = title;
+                    cd.date = date;
+                }
+            } else {
+                state.countdowns.unshift({
+                    id: 'cd-' + Date.now(),
+                    title, date
+                });
+            }
+            closeModal('modalCountdown');
+            saveState();
+        }
+
+        function handlePajakSubmit(e) {
+            e.preventDefault();
+            state.pajakTahunanDate = document.getElementById('pajakTahunanInput').value;
+            state.pajak5TahunanDate = document.getElementById('pajak5TahunanInput').value;
+            closeModal('modalPajak');
+            saveState();
+        }
+
+        function deleteLog(key, id) {
+            if (!Array.isArray(state[key])) return;
+            state[key] = state[key].filter(x => x.id !== id);
+            saveState();
+        }
+
+        /* ================= HOME & VEHICLE RENDERING ================= */
+        function renderHomeOverview() {
+            const currentBeat = state.cicilanBeat || 0;
+            const homeBeatProgress = document.getElementById('homeBeatProgress');
+            if (homeBeatProgress) homeBeatProgress.innerText = `${currentBeat} / 33 Bulan`;
+
+            const homeBeatProgressBar = document.getElementById('homeBeatProgressBar');
+            if (homeBeatProgressBar) {
+                const pct = Math.min(100, Math.round((currentBeat / 33) * 100));
+                homeBeatProgressBar.style.width = `${pct}%`;
+            }
+
+            const homeQuickNote = document.getElementById('homeQuickNote');
+            if (homeQuickNote) {
+                homeQuickNote.innerText = state.generalNotes || 'Belum ada catatan...';
+            }
+
+            renderHomeCountdownCarousel();
+        }
+
+        function renderVehicleStats() {
+            const current = state.cicilanBeat || 0;
+            const total = 33;
+            const sisaBulan = Math.max(0, total - current);
+            const sisaBiaya = sisaBulan * 838000;
+
+            const cicilanCurrent = document.getElementById('cicilanCurrent');
+            if (cicilanCurrent) cicilanCurrent.innerText = current;
+            const sisaBulanText = document.getElementById('sisaBulanText');
+            if (sisaBulanText) sisaBulanText.innerText = `${sisaBulan} Bulan`;
+            const sisaBiayaText = document.getElementById('sisaBiayaText');
+            if (sisaBiayaText) sisaBiayaText.innerText = `Rp ${sisaBiaya.toLocaleString('id-ID')}`;
+
+            const badge = document.getElementById('cicilanStatusBadge');
+            if (badge) {
+                if (current >= 33) {
+                    badge.innerText = "Sudah Lunas";
+                    badge.className = "text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                } else {
+                    badge.innerText = "Belum Lunas";
+                    badge.className = "text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30";
+                }
+            }
+
+            const p1Display = document.getElementById('pajakTahunanDisplay');
+            if (p1Display) p1Display.innerText = formatDateIndo(state.pajakTahunanDate);
+
+            const p5Display = document.getElementById('pajak5TahunanDisplay');
+            if (p5Display) p5Display.innerText = formatDateIndo(state.pajak5TahunanDate);
+
+            const now = new Date();
+            if (state.pajakTahunanDate) {
+                const diff1 = new Date(state.pajakTahunanDate + "T00:00:00") - now;
+                const days1 = Math.ceil(diff1 / (1000 * 60 * 60 * 24));
+                const p1Days = document.getElementById('pajakTahunanDays');
+                if (p1Days) p1Days.innerText = days1 >= 0 ? `${days1} Hari lagi` : `Lewat ${Math.abs(days1)} Hari`;
+            }
+
+            if (state.pajak5TahunanDate) {
+                const diff5 = new Date(state.pajak5TahunanDate + "T00:00:00") - now;
+                const days5 = Math.ceil(diff5 / (1000 * 60 * 60 * 24));
+                const p5Days = document.getElementById('pajak5TahunanDays');
+                if (p5Days) p5Days.innerText = days5 >= 0 ? `${days5} Hari lagi` : `Lewat ${Math.abs(days5)} Hari`;
+            }
+        }
+
+        function filterSum(logs, costField, dateFilter) {
+            const now = new Date();
+            return (logs || []).reduce((acc, log) => {
+                const logDate = new Date(log.date);
+                let valid = true;
+                if (dateFilter === 'month') {
+                    valid = logDate.getMonth() === now.getMonth() && logDate.getFullYear() === now.getFullYear();
+                } else if (dateFilter === 'year') {
+                    valid = logDate.getFullYear() === now.getFullYear();
+                }
+                const cost = Number(log[costField]) || 0;
+                return valid ? acc + cost : acc;
+            }, 0);
+        }
+
+        function renderVehicleLogs() {
+            const bAll = filterSum(state.bensinLogs, 'cost', 'all');
+            const bMonth = filterSum(state.bensinLogs, 'cost', 'month');
+            const bYear = filterSum(state.bensinLogs, 'cost', 'year');
+
+            const bensinTotalAll = document.getElementById('bensinTotalAll');
+            if (bensinTotalAll) bensinTotalAll.innerText = `Rp ${bAll.toLocaleString('id-ID')}`;
+            const bensinTotalMonth = document.getElementById('bensinTotalMonth');
+            if (bensinTotalMonth) bensinTotalMonth.innerText = `Rp ${bMonth.toLocaleString('id-ID')}`;
+            const bensinTotalYear = document.getElementById('bensinTotalYear');
+            if (bensinTotalYear) bensinTotalYear.innerText = `Rp ${bYear.toLocaleString('id-ID')}`;
+
+            const oAll = filterSum(state.oliLogs, 'cost', 'all');
+            const oMonth = filterSum(state.oliLogs, 'cost', 'month');
+            const oYear = filterSum(state.oliLogs, 'cost', 'year');
+
+            const oliTotalAll = document.getElementById('oliTotalAll');
+            if (oliTotalAll) oliTotalAll.innerText = `Rp ${oAll.toLocaleString('id-ID')}`;
+            const oliTotalMonth = document.getElementById('oliTotalMonth');
+            if (oliTotalMonth) oliTotalMonth.innerText = `Rp ${oMonth.toLocaleString('id-ID')}`;
+            const oliTotalYear = document.getElementById('oliTotalYear');
+            if (oliTotalYear) oliTotalYear.innerText = `Rp ${oYear.toLocaleString('id-ID')}`;
+
+            const pAll = filterSum(state.parkirLogs, 'cost', 'all');
+            const pMonth = filterSum(state.parkirLogs, 'cost', 'month');
+            const pYear = filterSum(state.parkirLogs, 'cost', 'year');
+
+            const parkirTotalAll = document.getElementById('parkirTotalAll');
+            if (parkirTotalAll) parkirTotalAll.innerText = `Rp ${pAll.toLocaleString('id-ID')}`;
+            const parkirTotalMonth = document.getElementById('parkirTotalMonth');
+            if (parkirTotalMonth) parkirTotalMonth.innerText = `Rp ${pMonth.toLocaleString('id-ID')}`;
+            const parkirTotalYear = document.getElementById('parkirTotalYear');
+            if (parkirTotalYear) parkirTotalYear.innerText = `Rp ${pYear.toLocaleString('id-ID')}`;
+
+            const bCount = document.getElementById('bensinCount');
+            if (bCount) bCount.innerText = state.bensinLogs ? state.bensinLogs.length : 0;
+            const oCount = document.getElementById('oliCount');
+            if (oCount) oCount.innerText = state.oliLogs ? state.oliLogs.length : 0;
+            const pCount = document.getElementById('parkirCount');
+            if (pCount) pCount.innerText = state.parkirLogs ? state.parkirLogs.length : 0;
+            const cCount = document.getElementById('cuciCount');
+            if (cCount) cCount.innerText = state.cuciLogs ? state.cuciLogs.length : 0;
+
+            const bensinLogEl = document.getElementById('bensinLog');
+            if (bensinLogEl) {
+                bensinLogEl.innerHTML = (state.bensinLogs || []).map(b => `
+                    <div class="flex justify-between items-center text-xs p-2 rounded-xl bg-gray-900/60 border border-gray-800">
+                        <div>
+                            <span class="text-amber-400 font-bold">Rp ${Number(b.cost).toLocaleString('id-ID')}</span>
+                            <span class="text-gray-200 block text-[11px]">📍 ${escapeHtml(b.loc)}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">📅 ${formatDateIndo(b.date)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditBensinModal('${b.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit Bensin">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('bensinLogs', '${b.id}')" class="text-gray-400 hover:text-rose-400 p-1" title="Hapus Bensin">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-[11px] text-gray-500 italic">Belum ada riwayat bensin.</p>`;
+            }
+
+            const oliLogEl = document.getElementById('oliLog');
+            if (oliLogEl) {
+                oliLogEl.innerHTML = (state.oliLogs || []).map(o => `
+                    <div class="flex justify-between items-center text-xs p-2 rounded-xl bg-gray-900/60 border border-gray-800">
+                        <div>
+                            <span class="text-cyan-400 font-bold">Rp ${Number(o.cost).toLocaleString('id-ID')}</span>
+                            <span class="text-gray-200 block text-[11px]">📍 ${escapeHtml(o.loc || 'Bengkel')} | ⚙️ ${escapeHtml(o.km)}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">📅 ${formatDateIndo(o.date)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditOliModal('${o.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit Oli">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('oliLogs', '${o.id}')" class="text-gray-400 hover:text-rose-400 p-1" title="Hapus Oli">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-[11px] text-gray-500 italic">Belum ada riwayat ganti oli.</p>`;
+            }
+
+            const parkirLogEl = document.getElementById('parkirLog');
+            if (parkirLogEl) {
+                parkirLogEl.innerHTML = (state.parkirLogs || []).map(p => `
+                    <div class="flex justify-between items-center text-xs p-2 rounded-xl bg-gray-900/60 border border-gray-800">
+                        <div>
+                            <span class="text-emerald-400 font-bold">Rp ${Number(p.cost).toLocaleString('id-ID')}</span>
+                            <span class="text-gray-200 block text-[11px]">📍 ${escapeHtml(p.loc)}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">📅 ${formatDateIndo(p.date)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditParkirModal('${p.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit Parkir">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('parkirLogs', '${p.id}')" class="text-gray-400 hover:text-rose-400 p-1" title="Hapus Parkir">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-[11px] text-gray-500 italic">Belum ada riwayat parkir.</p>`;
+            }
+
+            const cuciLogEl = document.getElementById('cuciLog');
+            if (cuciLogEl) {
+                cuciLogEl.innerHTML = (state.cuciLogs || []).map(c => `
+                    <div class="flex justify-between items-center text-xs p-2 rounded-xl bg-gray-900/60 border border-gray-800">
+                        <div>
+                            <span class="text-blue-400 font-bold">${c.cost ? 'Rp ' + Number(c.cost).toLocaleString('id-ID') : 'Cuci'}</span>
+                            <span class="text-gray-200 block text-[11px]">📍 ${escapeHtml(c.loc || 'Tempat Cuci')}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">📅 ${formatDateIndo(c.date)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditCuciModal('${c.id}')" class="text-gray-400 hover:text-cyan-400 p-1" title="Edit Cuci">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteLog('cuciLogs', '${c.id}')" class="text-gray-400 hover:text-rose-400 p-1" title="Hapus Cuci">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('') || `<p class="text-[11px] text-gray-500 italic">Belum ada riwayat cuci.</p>`;
+            }
+        }
+
+        function changeCicilan(val) {
+            state.cicilanBeat = Math.min(33, Math.max(0, (state.cicilanBeat || 0) + val));
+            saveState();
+        }
+
+        function openEditBensinModal(id) {
+            const b = state.bensinLogs.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('editBensinId').value = b.id;
+            document.getElementById('modalBensinTitle').innerText = 'Edit Bensin';
+            document.getElementById('bensinDate').value = b.date;
+            document.getElementById('bensinLoc').value = b.loc;
+            document.getElementById('bensinCost').value = b.cost;
+            openModal('modalBensin');
+        }
+
+        function handleBensinSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editBensinId').value;
+            const date = document.getElementById('bensinDate').value;
+            const loc = document.getElementById('bensinLoc').value;
+            const cost = document.getElementById('bensinCost').value;
+
+            if (editId) {
+                const b = state.bensinLogs.find(x => x.id === editId);
+                if (b) {
+                    b.date = date;
+                    b.loc = loc;
+                    b.cost = cost;
+                }
+            } else {
+                state.bensinLogs.unshift({
+                    id: 'b-' + Date.now(),
+                    date, loc, cost
+                });
+            }
+            closeModal('modalBensin');
+            saveState();
+        }
+
+        function openEditOliModal(id) {
+            const o = state.oliLogs.find(x => x.id === id);
+            if (!o) return;
+            document.getElementById('editOliId').value = o.id;
+            document.getElementById('modalOliTitle').innerText = 'Edit Ganti Oli';
+            document.getElementById('oliDate').value = o.date;
+            document.getElementById('oliLoc').value = o.loc;
+            document.getElementById('oliKm').value = o.km;
+            document.getElementById('oliCost').value = o.cost;
+            openModal('modalOli');
+        }
+
+        function handleOliSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editOliId').value;
+            const date = document.getElementById('oliDate').value;
+            const loc = document.getElementById('oliLoc').value;
+            const km = document.getElementById('oliKm').value;
+            const cost = document.getElementById('oliCost').value;
+
+            if (editId) {
+                const o = state.oliLogs.find(x => x.id === editId);
+                if (o) {
+                    o.date = date;
+                    o.loc = loc;
+                    o.km = km;
+                    o.cost = cost;
+                }
+            } else {
+                state.oliLogs.unshift({
+                    id: 'o-' + Date.now(),
+                    date, loc, km, cost
+                });
+            }
+            closeModal('modalOli');
+            saveState();
+        }
+
+        function openEditParkirModal(id) {
+            const p = state.parkirLogs.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('editParkirId').value = p.id;
+            document.getElementById('modalParkirTitle').innerText = 'Edit Parkir';
+            document.getElementById('parkirDate').value = p.date;
+            document.getElementById('parkirLoc').value = p.loc;
+            document.getElementById('parkirCost').value = p.cost;
+            openModal('modalParkir');
+        }
+
+        function handleParkirSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editParkirId').value;
+            const date = document.getElementById('parkirDate').value;
+            const loc = document.getElementById('parkirLoc').value;
+            const cost = document.getElementById('parkirCost').value;
+
+            if (editId) {
+                const p = state.parkirLogs.find(x => x.id === editId);
+                if (p) {
+                    p.date = date;
+                    p.loc = loc;
+                    p.cost = cost;
+                }
+            } else {
+                state.parkirLogs.unshift({
+                    id: 'p-' + Date.now(),
+                    date, loc, cost
+                });
+            }
+            closeModal('modalParkir');
+            saveState();
+        }
+
+        function openEditCuciModal(id) {
+            const c = state.cuciLogs.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('editCuciId').value = c.id;
+            document.getElementById('modalCuciTitle').innerText = 'Edit Cuci Motor';
+            document.getElementById('cuciDate').value = c.date;
+            document.getElementById('cuciLoc').value = c.loc;
+            document.getElementById('cuciCost').value = c.cost;
+            openModal('modalCuci');
+        }
+
+        function handleCuciSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editCuciId').value;
+            const date = document.getElementById('cuciDate').value;
+            const loc = document.getElementById('cuciLoc').value;
+            const cost = document.getElementById('cuciCost').value;
+
+            if (editId) {
+                const c = state.cuciLogs.find(x => x.id === editId);
+                if (c) {
+                    c.date = date;
+                    c.loc = loc;
+                    c.cost = cost;
+                }
+            } else {
+                state.cuciLogs.unshift({
+                    id: 'c-' + Date.now(),
+                    date, loc, cost
+                });
+            }
+            closeModal('modalCuci');
+            saveState();
+        }
+
+        /* ================= EXPORT / IMPORT JSON ================= */
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "arisplrhmn_workspace.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showStatusBanner("File backup JSON berhasil diekspor.");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const fileReader = new FileReader();
+            fileReader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if ('incomeLogs' in parsed) {
+                        delete parsed.incomeLogs;
+                    }
+                    state = { ...defaultData, ...parsed };
+                    saveState();
+                    showStatusBanner("Data berhasil diimpor!");
+                } catch (err) {
+                    console.error("Error import JSON:", err);
+                    showStatusBanner("Gagal membaca file JSON!");
+                }
+                event.target.value = '';
+            };
+            fileReader.readAsText(file);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderApp();
+            setInterval(renderHomeCountdownCarousel, 1000);
+        });
+    </script>
+</body>
+</html>
